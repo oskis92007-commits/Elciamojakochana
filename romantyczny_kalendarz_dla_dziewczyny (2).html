@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pl" class="h-full bg-rose-50/50">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <title>Dla Mojej Jedynej ❤️</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fonty Google: Playfair Display (elegancki) + Plus Jakarta Sans (nowoczesny i czytelny) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            love: {
+              50: '#fff1f2',
+              100: '#ffe4e6',
+              200: '#fecdd3',
+              300: '#fda4af',
+              400: '#fb7185',
+              500: '#f43f5e',
+              600: '#e11d48',
+              700: '#be123c',
+              800: '#9f1239',
+              900: '#881337',
+            },
+            unlocked: {
+              50: '#f0fdf4',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+            }
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+              '50%': { transform: 'translateY(-8px) rotate(3deg)' }
+            },
+            pulseGlow: {
+              '0%, 100%': { opacity: '0.4', transform: 'scale(1)' },
+              '50%': { opacity: '0.8', transform: 'scale(1.05)' }
+            },
+            popIn: {
+              '0%': { opacity: '0', transform: 'scale(0.9) translateY(10px)' },
+              '100%': { opacity: '1', transform: 'scale(1) translateY(0)' }
+            }
+          },
+          animation: {
+            float: 'float 4s ease-in-out infinite',
+            pulseGlow: 'pulseGlow 3s ease-in-out infinite',
+            popIn: 'popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* iOS Safe Area Insets Support */
+    .pb-safe { padding-bottom: max(1.25rem, env(safe-area-inset-bottom)); }
+    .pt-safe { padding-top: max(1rem, env(safe-area-inset-top)); }
+    
+    /* Wyłączenie podświetlenia synchronicznego i dotykowego na iOS */
+    * {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    /* Dopasowanie proporcji kafelka */
+    .aspect-square-card {
+      aspect-ratio: 1 / 1;
+    }
+
+    /* Ukrycie paska przewijania przy zachowaniu możliwości skrolowania */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+
+<body class="h-full font-sans text-slate-800 antialiased selection:bg-love-200 bg-gradient-to-b from-rose-50 via-pink-50 to-rose-100 min-h-screen flex flex-col justify-between">
+
+  <!-- GLÓWNY kontener strony -->
+  <div class="w-full max-w-xl mx-auto flex-1 flex flex-col justify-center px-4 py-safe pt-safe my-auto">
+    
+    <!-- SIATKA DNI (KALENDARZ - TYLKO KAFELKI) -->
+    <main class="w-full py-4">
+      <div id="grid-container" class="grid grid-cols-4 sm:grid-cols-6 gap-2.5 sm:gap-3.5">
+        <!-- Generowane dynamicznie przez JS -->
+      </div>
+    </main>
+
+  </div>
+
+  <!-- MODAL / POPUP WIADOMOŚCI -->
+  <div id="modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md hidden opacity-0 transition-opacity duration-300">
+    <div 
+      id="modal-card" 
+      class="relative w-full max-w-sm bg-white rounded-3xl p-6 shadow-2xl border border-rose-100 text-center flex flex-col items-center transform transition-transform duration-300 scale-90"
+    >
+      <!-- Przycisk zamykania z góry -->
+      <button 
+        id="btn-close-modal" 
+        class="absolute top-3 right-3 w-11 h-11 flex items-center justify-center rounded-full bg-rose-50 text-slate-400 hover:text-slate-600 active:bg-rose-100 transition min-w-[44px] min-h-[44px]"
+        aria-label="Zamknij"
+      >
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <!-- Nagłówek popupa z ikoną -->
+      <div id="modal-icon-container" class="w-16 h-16 rounded-full bg-gradient-to-tr from-love-500 to-rose-400 flex items-center justify-center text-white shadow-lg shadow-rose-500/30 mb-4 animate-float">
+        <i data-lucide="heart" class="w-8 h-8 fill-current"></i>
+      </div>
+
+      <div class="inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-bold uppercase tracking-wider mb-2" id="modal-day-badge">
+        Dzień 01
+      </div>
+
+      <h3 class="font-serif text-xl font-bold text-slate-800 mb-3" id="modal-title">
+        Wiadomość dla Ciebie
+      </h3>
+
+      <!-- Treść wiadomości -->
+      <div class="w-full bg-rose-50/60 rounded-2xl p-4 border border-rose-100/80 mb-5 min-h-[90px] flex items-center justify-center">
+        <p id="modal-message" class="text-slate-700 font-serif italic text-base leading-relaxed text-center">
+          "Treść wiadomości..."
+        </p>
+      </div>
+
+      <!-- Przycisk zachwytu/zamknięcia -->
+      <button 
+        id="btn-confirm" 
+        class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-love-600 to-rose-500 text-white font-semibold text-sm shadow-md shadow-rose-500/25 active:scale-[0.98] transition flex items-center justify-center gap-2 min-h-[44px]"
+      >
+        <span>Buziaki! 🥰</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // --- 1. DANE WIADOMOŚCI NA KAŻDY DZIEŃ (24 DNI) ---
+    // Poprawione językowo wiadomości przypisane do poszczególnych dni
+    const loveMessages = [
+      { day: 1, text: "Jesteś moim skarbem największym." },
+      { day: 2, text: "Bardzo mocno Cię kocham, pamiętaj o tym, okej?" },
+      { day: 3, text: "Tęsknię za Tobą, gdzie jesteś?" },
+      { day: 4, text: "Nowy dzień bez Ciebie to dzień stracony. Buziak dla Ciebie, kochanie." },
+      { day: 5, text: "Ahhhh, te piękne niebieskie oczy, nie mogę przestać o nich myśleć. Miłej imprezy, skarb." },
+      { day: 6, text: "Wiedziałaś, że jesteś najlepszym prezentem na mikołajki? Nie? No to teraz wiesz!" },
+      { day: 7, text: "Chciałbym być chociaż w połowie tak słodki jak Ty, misiu." },
+      { day: 8, text: "Nie ma miejsca, gdzie czułbym się bezpieczniej niż przy Tobie." },
+      { day: 9, text: "Jesteś cudna, piękna i seksowna... awww, bardzo seksowna kocico." },
+      { day: 10, text: "Ubóstwiam Cię, nie odchodź nigdzie!" },
+      { day: 11, text: "Raz, dwa, trzy – kogo najbardziej kocham? Odpowiedź brzmi: CIEBIE!" },
+      { day: 12, text: "Jesteś już w połowie, a ja Ciebie kocham jeszcze mocniej." },
+      { day: 13, text: "Czekam na przytulasa, bez niego ani rusz. Ps. loveee you!" },
+      { day: 14, text: "Jesteś tak zajebista, że aż brakuje mi słów... IDEAŁ." },
+      { day: 15, text: "Marzę, aby zostać z Tobą na zawsze." },
+      { day: 16, text: "Wiesz, że masz tak piękny uśmiech, że czasem mnie zawstydza?" },
+      { day: 17, text: "Kocham się z Tobą całować. Wtedy czuję, że odlatuję na inną galaktykę." },
+      { day: 18, text: "Masz gołębie serce, chciałbym się do niego dobrać, ale droga prowadzi przez cycki :*." },
+      { day: 19, text: "Nawet nie wiesz, jakbym chciał pozbawić Cię wszystkich problemów, złapać za rękę i wyjechać gdzieś w pizdu." },
+      { day: 20, text: "Jesteś moim największym szczęściem." },
+      { day: 21, text: "Uwaga, alarm! Ktoś o nieskazitelnie czystej duszyczce to czyta, kocham." },
+      { day: 22, text: "Masz piękne ciało, gdy go dotykam, czuję, że się uzależniam od niego." },
+      { day: 23, text: "Nasze pierwsze święta już za rogiem. Ty jesteś mój anioł." },
+      { day: 24, text: "To będzie cudowne Boże Narodzenie, bo z Tobą. Kocham Cię, skarbie." }
+    ];
+
+    const TOTAL_DAYS = 24;
+    const STORAGE_KEY = 'romantic_calendar_opened_days_v1';
+
+    // --- 2. ZARZĄDZANIE STANEM (COOKIES / LOCALSTORAGE) ---
+    // Funkcja pobiera tablicę otwartych dni z pamięci
+    function getOpenedDays() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? JSON.parse(saved) : [];
+      } catch (e) {
+        // Fallback dla ciasteczek w przypadku braku wsparcia localStorage
+        const cookie = document.cookie.split('; ').find(row => row.startsWith(STORAGE_KEY + '='));
+        return cookie ? JSON.parse(decodeURIComponent(cookie.split('=')[1])) : [];
+      }
+    }
+
+    // Zapisuje otwarty dzień
+    function saveOpenedDay(dayNumber) {
+      let opened = getOpenedDays();
+      if (!opened.includes(dayNumber)) {
+        opened.push(dayNumber);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(opened));
+        } catch(e) {}
+        // Zapis również w cookie dla pewności
+        const d = new Date();
+        d.setTime(d.getTime() + (365*24*60*60*1000));
+        document.cookie = `${STORAGE_KEY}=${encodeURIComponent(JSON.stringify(opened))};expires=${d.toUTCString()};path=/`;
+      }
+    }
+
+    // Resetowanie stanu (do przycisku testowego)
+    function resetCalendarState() {
+      localStorage.removeItem(STORAGE_KEY);
+      document.cookie = `${STORAGE_KEY}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+      renderGrid();
+    }
+
+    // --- 3. RENDERING SIATKI KAFELKÓW ---
+    function renderGrid() {
+      const container = document.getElementById('grid-container');
+      container.innerHTML = '';
+      const openedDays = getOpenedDays();
+
+      for (let i = 1; i <= TOTAL_DAYS; i++) {
+        const isOpened = openedDays.includes(i);
+        const dayString = i < 10 ? `0${i}` : `${i}`;
+        const imageName = `${dayString}.jpg`;
+
+        // Tworzenie przycisku kafelka
+        const card = document.createElement('button');
+        card.onclick = () => openDayModal(i);
+        card.className = `group relative aspect-square-card w-full rounded-2xl overflow-hidden transition-all duration-300 transform active:scale-95 shadow-md flex items-center justify-center border-2 ${
+          isOpened 
+            ? 'bg-emerald-600 border-emerald-400/80 shadow-emerald-600/20 text-white' 
+            : 'bg-rose-600 border-rose-400/80 shadow-rose-600/20 text-white'
+        }`;
+
+        if (isOpened) {
+          // STAN: OTWARTY (ZIELONY KAFELEK)
+          card.innerHTML = `
+            <div class="absolute inset-0 bg-gradient-to-br from-emerald-500 via-emerald-600 to-emerald-700 flex flex-col items-center justify-center p-1">
+              <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center mb-0.5">
+                <i data-lucide="check" class="w-4 h-4 sm:w-5 sm:h-5 text-white stroke-[3]"></i>
+              </div>
+              <span class="font-serif font-bold text-xs sm:text-sm text-emerald-100 uppercase tracking-wide">Dzień</span>
+              <span class="font-serif font-extrabold text-base sm:text-xl text-white drop-shadow-sm">${dayString}</span>
+            </div>
+          `;
+        } else {
+          // STAN: NIEOTWARTY (OBRAZEK XX.jpg LUB CZERWONY FALLBACK)
+          card.innerHTML = `
+            <!-- Obrazek z fallbackiem w razie braku pliku -->
+            <img 
+              src="${imageName}" 
+              alt="Dzień ${dayString}" 
+              class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+            />
+            
+            <!-- Fallback: Elegancki Czerwono-Bordowy Kafelek (gdy brak obrazka XX.jpg) -->
+            <div class="hidden absolute inset-0 bg-gradient-to-br from-love-600 via-rose-600 to-love-800 text-white flex flex-col items-center justify-center p-1">
+              <div class="absolute top-1 right-1 opacity-20">
+                <i data-lucide="heart" class="w-4 h-4 fill-current"></i>
+              </div>
+              <span class="font-serif font-extrabold text-xl sm:text-2xl drop-shadow-sm">${dayString}</span>
+            </div>
+
+            <!-- Nakładka przy nachyleniu/kliknięciu -->
+            <div class="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+          `;
+        }
+
+        container.appendChild(card);
+      }
+
+      // Odświeżenie ikonek Lucide
+      lucide.createIcons();
+    }
+
+    // --- 4. OBSŁUGA MODALA (POPUPU WIADOMOŚCI) ---
+    const modal = document.getElementById('modal');
+    const modalCard = document.getElementById('modal-card');
+    let currentOpenDay = null;
+
+    function openDayModal(dayNumber) {
+      currentOpenDay = dayNumber;
+      const data = loveMessages.find(m => m.day === dayNumber) || {
+        day: dayNumber,
+        text: "Jesteś najważniejszą osobą w moim życiu! ❤️"
+      };
+
+      const dayStr = dayNumber < 10 ? `0${dayNumber}` : `${dayNumber}`;
+
+      document.getElementById('modal-day-badge').textContent = `Dzień ${dayStr}`;
+      document.getElementById('modal-message').textContent = `"${data.text}"`;
+
+      // Pokazanie modala z prostą animacją
+      modal.classList.remove('hidden');
+      setTimeout(() => {
+        modal.classList.remove('opacity-0');
+        modalCard.classList.remove('scale-90');
+        modalCard.classList.add('scale-100');
+      }, 10);
+
+      // Zapisanie dnia jako otwartego
+      saveOpenedDay(dayNumber);
+      renderGrid();
+    }
+
+    function closeModal() {
+      modal.classList.add('opacity-0');
+      modalCard.classList.remove('scale-100');
+      modalCard.classList.add('scale-90');
+      
+      setTimeout(() => {
+        modal.classList.add('hidden');
+      }, 300);
+    }
+
+    // --- 5. EVENT LISTENERS ---
+    document.getElementById('btn-close-modal').onclick = closeModal;
+    document.getElementById('btn-confirm').onclick = closeModal;
+
+    // Zamknięcie modala po kliknięciu poza kartę
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    // Inicjalizacja przy starcie strony
+    window.onload = () => {
+      renderGrid();
+    };
+  </script>
+</body>
+</html>
